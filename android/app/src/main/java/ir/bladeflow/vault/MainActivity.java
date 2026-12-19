@@ -2,12 +2,18 @@
 package ir.bladeflow.vault;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.activity.EdgeToEdge;
 
 import com.getcapacitor.BridgeActivity;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +21,7 @@ import java.util.Queue;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final String TAG = "VAULT_SHARE";
     private static final Queue<String> pendingSharedTexts = new ArrayDeque<>();
 
     @Override
@@ -40,21 +47,72 @@ public class MainActivity extends BridgeActivity {
     private void handleShareIntent(Intent intent) {
         if (intent == null) return;
 
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
 
-            String type = intent.getType();
+        String type = intent.getType();
 
-            if ("text/plain".equals(type)) {
+        Log.d(TAG, "Received MIME type: " + type);
 
-                String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        // حالت اول: اشتراک‌گذاری متن مستقیم
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
 
-                if (text != null && !text.trim().isEmpty()) {
+        if (text != null && !text.trim().isEmpty()) {
+            enqueueSharedText(text.trim());
+            notifySharedTextReceived();
+            return;
+        }
 
-                    enqueueSharedText(text.trim());
+        // حالت دوم: اشتراک‌گذاری فایل
+        Uri fileUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
 
-                    notifySharedTextReceived();
-                }
+        if (fileUri == null && intent.getClipData() != null
+                && intent.getClipData().getItemCount() > 0) {
+            fileUri = intent.getClipData().getItemAt(0).getUri();
+        }
+
+        if (fileUri != null && type != null && type.startsWith("text/")) {
+            readSharedTextFile(fileUri);
+        }
+    }
+
+    private void readSharedTextFile(Uri uri) {
+        try (
+            InputStream input = getContentResolver().openInputStream(uri);
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(input, StandardCharsets.UTF_8)
+            )
+        ) {
+            if (input == null) {
+                Log.e(TAG, "Unable to open shared file");
+                return;
             }
+
+            StringBuilder content = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                if (content.length() + line.length() > 2_000_000) {
+                    Log.e(TAG, "Shared text file is too large");
+                    return;
+                }
+
+                if (content.length() > 0) {
+                    content.append('\n');
+                }
+
+                content.append(line);
+            }
+
+            String text = content.toString().trim();
+
+            if (!text.isEmpty()) {
+                enqueueSharedText(text);
+                notifySharedTextReceived();
+                Log.d(TAG, "Shared text file received successfully");
+            }
+
+        } catch (Exception error) {
+            Log.e(TAG, "Error reading shared text file", error);
         }
     }
 
