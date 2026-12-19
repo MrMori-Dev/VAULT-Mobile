@@ -13,6 +13,20 @@ window.VaultNative = Object.freeze({
   isNative,
   platform,
 
+  onSharedTextReceived(callback) {
+    if (!isNative || typeof callback !== "function") {
+      return () => {};
+    }
+
+    const handler = () => callback();
+
+    window.addEventListener("vaultSharedTextReceived", handler);
+
+    return () => {
+      window.removeEventListener("vaultSharedTextReceived", handler);
+    };
+  },
+
   async shareText({
     title = "VAULT",
     text,
@@ -29,14 +43,24 @@ window.VaultNative = Object.freeze({
     });
   },
 
-  async getPendingSharedText() {
+  async getPendingSharedTexts() {
     if (!isNative) {
-      return null;
+      return [];
     }
 
-    const result = await VaultShare.getPendingSharedText();
+    const result = await VaultShare.getPendingSharedTexts();
 
-    return result?.text || null;
+    return Array.isArray(result?.messages)
+      ? result.messages.filter(
+          (message) => typeof message === "string" && message.trim(),
+        )
+      : [];
+  },
+
+  async getPendingSharedText() {
+    const messages = await this.getPendingSharedTexts();
+
+    return messages[0] || null;
   },
 });
 

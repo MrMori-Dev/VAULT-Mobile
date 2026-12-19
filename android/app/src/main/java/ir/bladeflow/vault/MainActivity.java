@@ -1,3 +1,4 @@
+
 package ir.bladeflow.vault;
 
 import android.content.Intent;
@@ -7,9 +8,14 @@ import androidx.activity.EdgeToEdge;
 
 import com.getcapacitor.BridgeActivity;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
 public class MainActivity extends BridgeActivity {
 
-    private static String pendingSharedText = null;
+    private static final Queue<String> pendingSharedTexts = new ArrayDeque<>();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -38,20 +44,47 @@ public class MainActivity extends BridgeActivity {
 
             String type = intent.getType();
 
-            if (type != null && type.equals("text/plain")) {
+            if ("text/plain".equals(type)) {
+
                 String text = intent.getStringExtra(Intent.EXTRA_TEXT);
 
                 if (text != null && !text.trim().isEmpty()) {
-                    pendingSharedText = text.trim();
+
+                    enqueueSharedText(text.trim());
+
+                    notifySharedTextReceived();
                 }
             }
         }
     }
 
-    public static synchronized String consumeSharedText() {
-        String text = pendingSharedText;
-        pendingSharedText = null;
+    private void notifySharedTextReceived() {
+        if (getBridge() == null) return;
 
-        return text;
+        getBridge().triggerJSEvent(
+            "vaultSharedTextReceived",
+            "window",
+            "{}"
+        );
+    }
+
+    public static synchronized void enqueueSharedText(String text) {
+        if (text != null && !text.trim().isEmpty()) {
+            pendingSharedTexts.offer(text.trim());
+        }
+    }
+
+    public static synchronized List<String> consumeSharedTexts() {
+        List<String> messages = new ArrayList<>();
+
+        while (!pendingSharedTexts.isEmpty()) {
+            messages.add(pendingSharedTexts.poll());
+        }
+
+        return messages;
+    }
+
+    public static synchronized String consumeSharedText() {
+        return pendingSharedTexts.poll();
     }
 }
