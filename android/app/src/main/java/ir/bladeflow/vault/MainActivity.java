@@ -27,6 +27,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(VaultSharePlugin.class);
+        registerPlugin(VaultVoicePlugin.class);
 
         super.onCreate(savedInstanceState);
 
@@ -70,8 +71,30 @@ public class MainActivity extends BridgeActivity {
             fileUri = intent.getClipData().getItemAt(0).getUri();
         }
 
-        if (fileUri != null && type != null && type.startsWith("text/")) {
-            readSharedTextFile(fileUri);
+        if (fileUri != null) {
+
+            String fileMimeType = getContentResolver().getType(fileUri);
+
+            String mimeType = fileMimeType != null
+                    ? fileMimeType
+                    : type;
+
+            Log.d(TAG, "Intent MIME: " + type);
+            Log.d(TAG, "File MIME: " + mimeType);
+            Log.d(TAG, "Shared URI: " + fileUri);
+
+            boolean isTextFile =
+                    mimeType != null &&
+                    (
+                        mimeType.startsWith("text/") ||
+                        mimeType.equals("application/octet-stream")
+                    );
+
+            if (isTextFile) {
+                readSharedTextFile(fileUri);
+            } else {
+                Log.w(TAG, "Unsupported shared file type: " + mimeType);
+            }
         }
     }
 
