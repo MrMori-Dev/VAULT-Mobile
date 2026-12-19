@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/svg+xml" href="/vault-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Vault | مدیریت دفتر صرافی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{
+ --ink:#101828;--muted:#8793a7;--line:#e9edf4;--paper:#f5f7fb;--white:#fff;
+ --night:#0b1220;--night2:#111d31;--night3:#1b2b45;
+ --blue:#5577ff;--cyan:#51d5d0;--mint:#a8f0d7;--green:#0c9b76;--amber:#e5a24b;--red:#e56877;
+ --shadow:0 12px 34px rgba(20,35,62,.055);--radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px 'Vazirmatn',Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.shell{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}
+.sidebar{height:100vh;position:sticky;top:0;background:var(--night);color:#eaf0fb;padding:25px 17px 18px;display:flex;flex-direction:column;overflow:auto;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 9px 28px}
+.brand-logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#8fe7dd,#4d75ff);box-shadow:0 8px 26px #426dfb55;color:#071627;font-size:23px;font-weight:900}
+.brand-name{font-weight:900;font-size:17px;letter-spacing:.3px}.brand-name small{display:block;color:#8090a9;font-size:10px;font-weight:500;letter-spacing:1.6px;margin-top:1px}
+.side-caption{font-size:10px;color:#667791;font-weight:700;letter-spacing:1.2px;padding:11px 12px 8px}
+.nav{display:grid;gap:5px}
+.nav a{height:45px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:12px;color:#a8b5c9;font-size:12px;transition:.2s}
+.nav a:hover{background:#ffffff0b;color:#fff}.nav a.active{background:linear-gradient(100deg,#5477ff30,#51d5d015);color:#fff;box-shadow:inset -2px 0 #72e3d3}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.nav-badge{margin-right:auto;background:#243550;color:#a5f2e3;border-radius:20px;padding:2px 7px;font-size:9px}
+.sidebar-spacer{flex:1;min-height:25px}
+.account-card{border:1px solid #ffffff14;background:linear-gradient(145deg,#ffffff0d,#ffffff04);border-radius:15px;padding:13px;margin:12px 2px}
+.account-head{display:flex;align-items:center;gap:9px}.account-avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#314a72,#24344f);display:grid;place-items:center;color:#b8d5ff;font-weight:800}
+.account-name{font-size:11px;font-weight:700}.account-role{font-size:9px;color:#8190a7;margin-top:2px}
+.secure{font-size:9px;color:#8090a7;margin-top:13px;display:flex;align-items:center;gap:6px}.secure i{width:6px;height:6px;border-radius:50%;background:#48d6a4;box-shadow:0 0 0 4px #48d6a418}
+.main{min-width:0}
+.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(16px);border-bottom:1px solid #e8edf4;display:flex;justify-content:space-between;align-items:center;padding:0 36px;position:sticky;top:0;z-index:4}
+.breadcrumb{font-size:11px;color:#9aa5b7}.breadcrumb b{color:#33435b;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:18px}
+.voice-launch{display:flex;align-items:center;gap:8px;border:1px solid #dfe7f8;background:linear-gradient(110deg,#f1f4ff,#effaf8);color:#4867db;border-radius:10px;padding:8px 12px;font-size:10px;font-weight:800;box-shadow:0 4px 12px #5577ff10}.voice-launch .mic{width:24px;height:24px;border-radius:8px;background:#fff;display:grid;place-items:center;font-size:13px}
+.voice-backdrop{position:fixed;inset:0;background:#07101dcc;backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.voice-backdrop.open{display:flex}
+.voice-modal{width:min(650px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 100px #0006;animation:pop .2s ease-out}
+.voice-head{padding:19px 22px;background:linear-gradient(115deg,#101d32,#173750);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}.voice-brand{display:flex;align-items:center;gap:11px}.voice-brand-icon{width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,#91ece0,#6481ff);color:#102139;display:grid;place-items:center;font-size:18px}.voice-brand strong{display:block;font-size:13px}.voice-brand small{display:block;color:#9eb3cb;font-size:9px;margin-top:3px;letter-spacing:.6px}.voice-head .modal-close{background:#ffffff18;color:#fff}
+.voice-body{padding:22px}.voice-intro{text-align:center;margin:2px 0 17px}.voice-intro h3{margin:0;font-size:19px;color:#192941}.voice-intro p{font-size:10px;color:#8b98aa;line-height:2;margin:7px 0 0}.mic-stage{display:flex;justify-content:center;margin:18px 0 14px}.mic-button{width:76px;height:76px;border:0;border-radius:50%;background:linear-gradient(145deg,#6484ff,#4164e7);color:white;font-size:27px;box-shadow:0 12px 25px #5274f344,0 0 0 9px #5577ff10;position:relative}.mic-button.listening{background:linear-gradient(145deg,#ed7481,#d84f67);box-shadow:0 12px 25px #d84f6744,0 0 0 9px #d84f6718;animation:pulse 1.5s infinite}@keyframes pulse{50%{box-shadow:0 12px 25px #d84f6744,0 0 0 16px #d84f6708}}
+.voice-status{text-align:center;font-size:10px;color:#8996aa;min-height:18px}.voice-status.live{color:#d25569;font-weight:800}.voice-transcript{width:100%;min-height:105px;resize:vertical;border:1px solid #e2e8f1;background:#fbfcff;border-radius:12px;padding:12px 13px;font:12px 'Vazirmatn',sans-serif;color:#293a53;outline:none;line-height:2}.voice-transcript:focus{border-color:#7893f7;box-shadow:0 0 0 3px #5577ff14}.voice-examples{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0}.voice-example{border:1px solid #e7ecf4;background:#fff;color:#718096;border-radius:20px;padding:6px 9px;font-size:9px;cursor:pointer}.voice-example:hover{border-color:#9caff8;color:#4969df}.voice-actions{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}.voice-actions .btn{min-width:120px}.voice-hint{margin-top:16px;background:#f5f8fd;border:1px solid #eaf0f8;border-radius:11px;padding:11px 13px;color:#8794a7;font-size:9px;line-height:2}.voice-hint b{color:#596d8b}.voice-preview{display:none;margin-top:16px;border:1px solid #dce8f4;border-radius:13px;overflow:hidden}.voice-preview.show{display:block}.preview-head{background:#f1f6fc;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#52647e}.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}.preview-cell{background:#f8fafc;border-radius:9px;padding:9px 10px;min-width:0}.preview-cell small{display:block;color:#9aa6b7;font-size:9px;margin-bottom:4px}.preview-cell strong{display:block;color:#2d3e56;font-size:11px;overflow-wrap:anywhere}.preview-warning{padding:0 12px 12px;color:#ba812d;font-size:9px;line-height:1.9}.voice-commit{width:100%;margin:0 12px 12px;width:calc(100% - 24px)}
+@media(max-width:600px){.top-actions{gap:9px}.voice-launch{padding:7px 9px}.voice-launch .voice-label{display:none}.voice-body{padding:16px}.voice-head{padding:15px 17px}.voice-preview .preview-grid{gap:6px;padding:9px}}.live-chip{height:31px;border:1px solid #e5eaf2;background:#fff;border-radius:30px;padding:0 11px;display:flex;align-items:center;gap:7px;color:#66758c;font-size:10px}.live-chip i{width:6px;height:6px;border-radius:50%;background:#16b887;box-shadow:0 0 0 4px #16b88716}
+.top-date{font-size:11px;color:#79879b}.top-avatar{width:36px;height:36px;border-radius:12px;background:#e8edff;color:#4d70e9;display:grid;place-items:center;font-weight:900}
+.content{width:min(1500px,100%);margin:0 auto;padding:29px 36px 55px}
+.page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.eyebrow{font-size:10px;color:#6483ef;font-weight:800;letter-spacing:1px;margin-bottom:7px}
+h1{font-size:25px;line-height:1.4;margin:0;color:#142138;font-weight:900;letter-spacing:-.7px}
+.intro-sub{font-size:12px;color:#8995a8;margin-top:5px}
+.intro-actions{display:flex;gap:9px;align-items:center}.date-button{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:11px;color:#66758c;font-size:10px}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-size:11px;font-weight:700;transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-1px)}.btn-primary{background:linear-gradient(110deg,#5a7cff,#4161e8);color:#fff;box-shadow:0 7px 18px #5577ff35}.btn-primary:hover{box-shadow:0 10px 24px #5577ff48}
+.btn-soft{background:#edf1f8;color:#52637d}.btn-soft:hover{background:#e4eaf3}.btn-danger{background:#fff0f1;color:#d24c5d}.btn-small{padding:7px 10px;font-size:10px;border-radius:8px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:25px 28px;margin-bottom:18px;background:radial-gradient(circle at 85% 20%,#2c5972 0,transparent 28%),radial-gradient(circle at 22% 120%,#263d78 0,transparent 35%),linear-gradient(112deg,#101d32,#162b48 62%,#143b4b);color:white;min-height:158px;box-shadow:0 18px 35px #152b4930}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff12;border-radius:50%;left:-50px;top:-130px;box-shadow:0 0 0 26px #ffffff08,0 0 0 54px #ffffff05}
+.hero-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero-kicker{display:flex;align-items:center;gap:8px;color:#9bb4d3;font-size:10px;margin-bottom:10px}.hero-kicker span{width:22px;height:1px;background:#69d9d0}
+.hero h2{font-size:20px;margin:0 0 6px;font-weight:800}.hero p{margin:0;color:#a5b4ca;font-size:11px}
+.hero-metrics{display:flex;gap:10px}.hero-metric{min-width:133px;padding:13px 15px;border:1px solid #ffffff18;background:#ffffff0c;backdrop-filter:blur(8px);border-radius:14px}.hero-metric small{display:block;color:#9aacc4;font-size:9px}.hero-metric strong{display:block;font-size:16px;margin-top:6px;color:#f4fffe}.hero-metric em{font-size:9px;color:#89e4d3;font-style:normal;font-weight:600}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px 18px;box-shadow:var(--shadow);min-width:0;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-36px;bottom:-48px;background:var(--tint);opacity:.65}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-label{font-size:10px;color:#8a96a8;font-weight:600}.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tint);color:var(--tone)}
+.stat-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.stat-value{font-size:23px;font-weight:900;letter-spacing:-.5px;margin:12px 0 2px;color:#192941}.stat-note{font-size:9px;color:#a0aaba}.stat-note b{color:var(--tone);font-weight:800}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:17px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 14px}.card-title{font-size:13px;font-weight:800;color:#1b2a42}.card-sub{font-size:9px;color:#9ba6b7;margin-top:4px}
+.period-select{border:1px solid #e9edf4;border-radius:8px;padding:7px 9px;font-size:9px;color:#77859a;background:#fff}
+.chart-area{padding:0 16px 15px}.chart-summary{display:flex;align-items:baseline;gap:8px;padding:1px 5px 0}.chart-summary strong{font-size:22px;font-weight:900}.chart-summary span{font-size:9px;color:#9ba6b7}
+.chart-wrap{height:155px;margin-top:6px;position:relative}.chart-wrap svg{width:100%;height:100%;overflow:visible}.chart-empty{height:100%;display:grid;place-items:center;text-align:center;color:#9aa7b8;font-size:10px;line-height:2}
+.currency-list{padding:2px 19px 15px;display:grid;gap:12px}.currency-row{display:flex;align-items:center;gap:10px}.currency-symbol{height:34px;width:34px;border-radius:11px;background:#f0f3ff;color:#5577ee;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}.currency-meta{min-width:0;flex:1}.currency-meta strong{font-size:10px;display:block}.currency-meta small{font-size:9px;color:#9ca8b8}.currency-count{font-size:10px;font-weight:800;color:#5a6b83}
+.form-card{margin-bottom:18px;scroll-margin-top:90px}
+.form-card .card-head{padding:20px 22px 17px;border-bottom:1px solid #f0f2f6}
+.form-tag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#edfaf6;color:#0c9b76;padding:6px 10px;font-size:9px;font-weight:700}.form-tag i{width:6px;height:6px;border-radius:50%;background:#19bd91}
+.form-body{padding:21px 22px 19px}
+.exchange-grid{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:stretch;gap:12px}
+.exchange-side{border:1px solid #e9edf4;border-radius:15px;padding:16px;background:linear-gradient(145deg,#fcfdff,#f9fbfe);min-width:0}
+.exchange-side.receive{border-top:3px solid #26b995}.exchange-side.pay{border-top:3px solid #e7a24d}
+.side-heading{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;margin-bottom:14px}.side-heading .round{height:25px;width:25px;border-radius:8px;display:grid;place-items:center;font-size:14px}.receive .round{background:#e7f8f2;color:#0d9c77}.pay .round{background:#fff4e7;color:#c98531}
+.exchange-arrow{display:grid;place-items:center;color:#91a0b6}.exchange-arrow span{width:35px;height:35px;border-radius:12px;background:#f1f4fa;display:grid;place-items:center;font-size:19px}
+.field{margin-bottom:12px;min-width:0}.field:last-child{margin-bottom:0}.field label{display:block;font-size:10px;color:#718096;margin-bottom:6px;font-weight:600}
+.control{width:100%;min-width:0;border:1px solid #e1e7f0;background:#fff;border-radius:9px;padding:10px 11px;color:#24354e;outline:0;font-size:11px;transition:.18s}
+.control:focus{border-color:#7994f6;box-shadow:0 0 0 3px #5577ff16}.control::placeholder{color:#b4bdca}
+.amount-wrap{position:relative}.amount-wrap .control{height:47px;font-size:19px;font-weight:800;direction:ltr;text-align:right;padding-left:52px;font-variant-numeric:tabular-nums}.amount-unit{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:9px;color:#9aa6b8;background:#f5f7fb;padding:5px 7px;border-radius:6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rate-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;background:linear-gradient(100deg,#eef3ff,#edfaf7);border:1px solid #e4ecfa;border-radius:12px;margin-top:15px}
+.rate-left{display:flex;align-items:center;gap:11px;min-width:0}.rate-glyph{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#5577ed;font-size:17px;box-shadow:0 3px 8px #284f8810}.rate-label{font-size:9px;color:#8291a7}.rate-value{font-size:12px;color:#3159ae;font-weight:800;margin-top:3px}.rate-help{font-size:9px;color:#8e9bb0;text-align:left}
+.form-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:end;margin-top:14px}.form-bottom .field{margin:0}.form-buttons{display:flex;gap:8px}.form-message{font-size:10px;color:#0a9a75;min-height:17px;margin-top:11px}
+.history-card{scroll-margin-top:90px}.history-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 19px;border-top:1px solid #f1f3f7;border-bottom:1px solid #f1f3f7;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex:1;min-width:200px;flex-wrap:wrap}.filters .control{width:auto;min-width:125px;max-width:185px;padding:8px 10px;font-size:10px}.filters input.control{min-width:190px;flex:1}
+.history-tools .btn{padding:9px 12px}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:#fafbfd;color:#9aa5b5;font-size:9px;font-weight:700;text-align:right;padding:12px 15px}td{padding:13px 15px;border-top:1px solid #f0f2f6;font-size:10px;color:#52627a}tbody tr{transition:background .15s}tbody tr:hover{background:#fbfcff}.doc-id{font-weight:900;color:#4f6fe3;font-variant-numeric:tabular-nums}.person-name{font-size:10px;font-weight:800;color:#293a53}.cell-sub{font-size:9px;color:#a0aaba;margin-top:4px}.status{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:700}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.status.done{color:#0a9975;background:#eaf8f3}.status.wait{color:#bf812c;background:#fff6e9}.status-row-actions{display:flex;gap:5px}
+.empty-row{text-align:center;padding:32px 12px;color:#99a5b5;white-space:normal!important}.empty-icon{width:42px;height:42px;border-radius:14px;background:#f0f3f8;color:#9aa8bc;display:grid;place-items:center;margin:0 auto 9px;font-size:18px}
+.table-footer{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f2f6;color:#9aa5b5;font-size:9px}.pagination{display:flex;gap:6px}.pagination button{border:1px solid #e7ebf2;background:#fff;color:#687991;border-radius:7px;padding:6px 10px;font-size:9px}.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.footer-note{font-size:9px;color:#a0aaba;text-align:center;line-height:2;margin-top:16px}
+.toast{position:fixed;left:22px;bottom:22px;background:#14243a;color:white;padding:12px 17px;border-radius:12px;box-shadow:0 14px 35px #0e1b302e;z-index:30;font-size:11px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}
+.backdrop{position:fixed;inset:0;background:#07101dbb;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.backdrop.open{display:flex}.modal{width:min(550px,100%);background:#fff;border-radius:19px;box-shadow:0 30px 90px #0004;overflow:hidden;animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:.5}to{transform:none;opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line)}.modal-head strong{font-size:13px}.modal-close{width:29px;height:29px;border:0;border-radius:8px;background:#f0f3f8;color:#64748b;font-size:18px}
+.modal-content{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-box{padding:11px 12px;border-radius:10px;background:#f7f9fc;min-width:0}.detail-box.full{grid-column:1/-1}.detail-box small{font-size:9px;color:#9aa6b7;display:block;margin-bottom:5px}.detail-box strong{font-size:11px;color:#2d3e56;overflow-wrap:anywhere}
+@media(max-width:1120px){.shell{grid-template-columns:220px minmax(0,1fr)}.content{padding:25px 22px}.topbar{padding:0 22px}.grid-main{grid-template-columns:minmax(0,1.3fr) minmax(245px,.8fr)}.hero-metric{min-width:115px}}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:64px;padding:0 17px}.content{padding:21px 16px 40px}.hero-content{align-items:flex-start;flex-direction:column}.hero-metrics{width:100%}.hero-metric{flex:1}.grid-main{grid-template-columns:1fr}.currency-list{grid-template-columns:1fr 1fr}.stat-grid{gap:9px}.stat{padding:14px}.stat-value{font-size:20px}}
+@media(max-width:600px){.top-date,.live-chip{display:none}.page-intro{align-items:flex-start;flex-direction:column}.intro-actions{width:100%}.intro-actions .btn{flex:1}.date-button{display:none}.hero{padding:21px 18px}.hero h2{font-size:18px}.hero-metrics{gap:7px}.hero-metric{min-width:0;padding:10px}.hero-metric strong{font-size:13px}.stat-grid{grid-template-columns:1fr 1fr}.stat-label{font-size:9px}.grid-main{gap:12px}.exchange-grid{grid-template-columns:1fr}.exchange-arrow{height:17px}.exchange-arrow span{transform:rotate(90deg);width:29px;height:29px}.form-body{padding:15px}.form-card .card-head{padding:16px}.field-row{grid-template-columns:1fr 1fr}.form-bottom{grid-template-columns:1fr}.form-buttons{display:grid;grid-template-columns:1fr 1fr}.history-tools{align-items:stretch}.filters{min-width:100%}.filters input.control{min-width:100%}.filters .control{max-width:none;flex:1}.history-tools>.btn{width:100%}.card-head{padding:16px}.currency-list{padding:2px 14px 14px;gap:10px}.currency-symbol{width:30px;height:30px}.rate-help{display:none}}
+@media(max-width:380px){.hero-metrics{display:grid;grid-template-columns:1fr 1fr}.stat-value{font-size:18px}.form-buttons .btn{padding:10px 8px;font-size:10px}.modal-content{grid-template-columns:1fr}.detail-box.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-logo">◈</div><div class="brand-name">VAULT<small>EXCHANGE DESK</small></div></div>
+ <div class="side-caption">فضای کاری</div>
+ <nav class="nav">
+  <a class="active" href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>نمای کلی و داشبورد</a>
+  <a href="#new-deal"><svg viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/><path d="M20 7l-4 4M4 17l4-4"/></svg>ثبت معامله جدید</a>
+  <a href="#ledger"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>دفتر اسناد <span class="nav-badge" id="sideCount">۰</span></a>
+ </nav>
+ <div class="side-caption">گزارش و ابزارها</div>
+ <nav class="nav">
+  <a href="#ledger" id="sideExport"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>خروجی و گزارش‌ها</a>
+  <a href="#currency-summary"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.6-.7-1.6-1-2.8-1-1.5 0-2.7.8-2.7 2s1 1.8 2.7 2.1 2.8.8 2.8 2.1-1.2 2.3-2.9 2.3c-1.2 0-2.3-.4-3-1.2M12 5.5v13"/></svg>ملخص ارزها</a>
+ </nav>
+ <div class="sidebar-spacer"></div>
+ <div class="account-card"><div class="account-head"><div class="account-avatar">م</div><div><div class="account-name">مدیریت صرافی</div><div class="account-role">حساب مدیر · نسخه محلی</div></div></div><div class="secure"><i></i>فضای کاری فعال و آماده ثبت</div></div>
+</aside>
+<div class="main">
+ <header class="topbar"><div class="breadcrumb">VAULT <span style="padding:0 7px;color:#c0c8d4">/</span> <b>داشبورد</b></div><div class="top-actions"><button class="voice-launch" id="openVoice"><span class="mic">🎙</span><span class="voice-label">دستیار صوتی</span></button><div class="live-chip"><i></i>سامانه فعال</div><span class="top-date" id="topDate"></span><div class="top-avatar">م</div></div></header>
+ <main class="content" id="overview">
+  <div class="page-intro"><div><div class="eyebrow">EXCHANGE CONTROL CENTER</div><h1>مرکز فرماندهی صرافی</h1><div class="intro-sub">همه معاملات، تسویه‌ها و گردش اسناد در یک نگاه.</div></div><div class="intro-actions"><div class="date-button">◷ <span id="dateText">امروز</span></div><button class="btn btn-primary" onclick="document.getElementById('new-deal').scrollIntoView({behavior:'smooth'})">＋ ثبت معامله جدید</button></div></div>
+  <section class="hero"><div class="hero-content"><div><div class="hero-kicker"><span></span>پنل مدیریت هوشمند</div><h2>دفتر معاملاتت، همیشه تحت کنترل.</h2><p>وضعیت اسناد و تعهدات باز را لحظه‌ای بررسی و مدیریت کن.</p></div><div class="hero-metrics"><div class="hero-metric"><small>اسناد ثبت‌شده</small><strong id="heroDocs">۰</strong><em>از ابتدای فعالیت</em></div><div class="hero-metric"><small>تعهدات باز</small><strong id="heroOpen">۰</strong><em>نیازمند پیگیری</em></div></div></div></section>
+  <section class="stat-grid">
+   <div class="stat" style="--tint:#edf1ff;--tone:#5577f5"><div class="stat-top"><span class="stat-label">کل معاملات</span><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h10M7 17h5"/></svg></span></div><div class="stat-value" id="totalCount">۰</div><div class="stat-note">تعداد کل اسناد در دفتر</div></div>
+   <div class="stat" style="--tint:#e7f8f2;--tone:#0b9b76"><div class="stat-top"><span class="stat-label">تسویه کامل</span><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-value" id="settledCount">۰</div><div class="stat-note"><b>تکمیل‌شده</b> · دریافت و پرداخت</div></div>
+   <div class="stat" style="--tint:#fff4e5;--tone:#d18b35"><div class="stat-top"><span class="stat-label">در انتظار پیگیری</span><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="stat-value" id="pendingCount">۰</div><div class="stat-note">سند دارای تعهد باز</div></div>
+   <div class="stat" style="--tint:#f0edff;--tone:#8066d8"><div class="stat-top"><span class="stat-label">اشخاص دفتر</span><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 4a4 4 0 0 1 0 8m2 3a5 5 0 0 1 3 4v2"/></svg></span></div><div class="stat-value" id="peopleCount">۰</div><div class="stat-note">پرداخت‌کننده و دریافت‌کننده یکتا</div></div>
+  </section>
+  <div class="grid-main">
+   <section class="card"><div class="card-head"><div><div class="card-title">نبض معاملات</div><div class="card-sub">تعداد اسناد ثبت‌شده در روزهای اخیر</div></div><select class="period-select" id="chartPeriod"><option value="7">۷ روز اخیر</option><option value="14">۱۴ روز اخیر</option></select></div><div class="chart-area"><div class="chart-summary"><strong id="chartTotal">۰</strong><span>سند در بازه انتخابی</span></div><div class="chart-wrap" id="chartWrap"><div class="chart-empty">با ثبت معامله، روند فعالیت دفتر اینجا نمایش داده می‌شود.</div></div></div></section>
+   <section class="card" id="currency-summary"><div class="card-head"><div><div class="card-title">ترکیب ارزهای دفتر</div><div class="card-sub">تعداد دفعات استفاده از هر ارز در اسناد</div></div><span style="font-size:17px;color:#7188e9">◉</span></div><div class="currency-list" id="currencyList"><div class="chart-empty">هنوز داده‌ای ثبت نشده است.</div></div></section>
+  </div>
+  <section class="card form-card" id="new-deal">
+   <div class="card-head"><div><div class="card-title">ایجاد سند تبدیل ارز</div><div class="card-sub">جزئیات طرفین معامله و تعهدات مالی را ثبت کن.</div></div><span class="form-tag"><i></i> فرم ثبت امن محلی</span></div>
+   <div class="form-body"><form id="form"><datalist id="people"></datalist>
+    <div class="exchange-grid">
+     <div class="exchange-side receive"><div class="side-heading"><span class="round">↓</span> دریافت از شخص</div>
+      <div class="field"><label for="from">نام پرداخت‌کننده</label><input class="control" id="from" list="people" placeholder="نام شخص یا مجموعه..." required></div>
+      <div class="field"><label for="a">مبلغ دریافتی</label><div class="amount-wrap"><input class="control" id="a" inputmode="decimal" placeholder="0" required><span class="amount-unit" id="unitA">IQD</span></div></div>
+      <div class="field-row"><div class="field"><label for="ca">ارز دریافتی</label><select class="control" id="ca"><option value="IQD">دینار عراق</option><option value="USD">دلار آمریکا</option><option value="IRT">تومان</option><option value="EUR">یورو</option><option value="AED">درهم امارات</option><option value="TRY">لیر ترکیه</option></select></div><div class="field"><label for="sa">وضعیت دریافت</label><select class="control" id="sa"><option value="0">در انتظار وصول</option><option value="1">وصول شده</option></select></div></div>
+     </div>
+     <div class="exchange-arrow"><span>⇄</span></div>
+     <div class="exchange-side pay"><div class="side-heading"><span class="round">↑</span> پرداخت به شخص</div>
+      <div class="field"><label for="to">نام دریافت‌کننده</label><input class="control" id="to" list="people" placeholder="نام شخص یا مجموعه..." required></div>
+      <div class="field"><label for="b">مبلغ پرداختی</label><div class="amount-wrap"><input class="control" id="b" inputmode="decimal" placeholder="0" required><span class="amount-unit" id="unitB">USD</span></div></div>
+      <div class="field-row"><div class="field"><label for="cb">ارز پرداختی</label><select class="control" id="cb"><option value="USD">دلار آمریکا</option><option value="IQD">دینار عراق</option><option value="IRT">تومان</option><option value="EUR">یورو</option><option value="AED">درهم امارات</option><option value="TRY">لیر ترکیه</option></select></div><div class="field"><label for="sb">وضعیت پرداخت</label><select class="control" id="sb"><option value="0">در انتظار پرداخت</option><option value="1">پرداخت شده</option></select></div></div>
+     </div>
+    </div>
+    <div class="rate-banner"><div class="rate-left"><div class="rate-glyph">⇄</div><div><div class="rate-label">نرخ تبدیل محاسبه‌شده</div><div class="rate-value" id="rate">پس از ورود مبالغ نمایش داده می‌شود</div></div></div><div class="rate-help" id="rateCaption">نسبت مبلغ پرداختی به مبلغ دریافتی</div></div>
+    <div class="form-bottom"><div class="field"><label for="note">شرح معامله / شماره حواله</label><input class="control" id="note" placeholder="کد پیگیری، بانک، مقصد یا توضیحات تکمیلی..."></div><div class="form-buttons"><button class="btn btn-primary" type="submit">＋ ثبت نهایی سند</button><button class="btn btn-soft" type="button" id="clear">پاک کردن</button></div></div>
+    <div class="form-message" id="msg" role="status"></div>
+   </form></div>
+  </section>
+  <section class="card history-card" id="ledger">
+   <div class="card-head"><div><div class="card-title">دفتر اسناد و معاملات</div><div class="card-sub">مدیریت وضعیت وصول، پرداخت و سوابق هر سند</div></div><span class="form-tag" id="count">۰ سند ثبت‌شده</span></div>
+   <div class="history-tools"><div class="filters"><input class="control" id="search" placeholder="⌕ جستجوی نام، شماره سند یا توضیحات..."><select class="control" id="statusFilter"><option value="all">تمام وضعیت‌ها</option><option value="pending">دارای تعهد باز</option><option value="settled">تسویه کامل</option><option value="receive">در انتظار وصول</option><option value="pay">در انتظار پرداخت</option></select><select class="control" id="currencyFilter"><option value="all">تمام ارزها</option><option value="IQD">IQD</option><option value="USD">USD</option><option value="IRT">IRT</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="TRY">TRY</option></select></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-soft" id="shareReport">↗ اشتراک گزارش</button><button class="btn btn-soft" id="export">⇩ خروجی CSV</button></div></div>
+   <div class="table-scroll"><table><thead><tr><th>شناسه / تاریخ</th><th>دریافت از</th><th>پرداخت به</th><th>وصول</th><th>پرداخت</th><th>نرخ تبدیل</th><th>مدیریت</th></tr></thead><tbody id="rows"></tbody></table></div>
+   <div class="table-footer"><span id="pageInfo">نمایش ۰ سند</span><div class="pagination"><button id="prev">قبلی</button><button id="next">بعدی</button></div></div>
+  </section>
+  <div class="footer-note">VAULT EXCHANGE DESK · نسخه نمایشی<br>اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شود؛ برای استفاده عملیاتی، اتصال به سرور و پشتیبان‌گیری امن ضروری است.</div>
+ </main>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="backdrop" id="modal"><div class="modal"><div class="modal-head"><strong>پرونده سند معامله</strong><button class="modal-close" id="closeModal">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
+<div class="voice-backdrop" id="voiceModal" aria-hidden="true"><div class="voice-modal" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+ <div class="voice-head"><div class="voice-brand"><div class="voice-brand-icon">✦</div><div><strong>VAULT VOICE ASSISTANT</strong><small>دستیار ثبت صوتی معاملات</small></div></div><button class="modal-close" id="closeVoice" aria-label="بستن">×</button></div>
+ <div class="voice-body"><div class="voice-intro"><h3 id="voiceTitle">معامله‌ات رو بگو، ثبتش کن</h3><p>جزئیات دریافت و پرداخت رو به فارسی بیان کن؛ دستیار اطلاعات معامله رو استخراج می‌کنه.</p></div>
+  <div class="mic-stage"><button class="mic-button" id="voiceMic" type="button" title="شروع ضبط">🎙</button></div><div class="voice-status" id="voiceStatus">برای شروع، میکروفون رو لمس کن.</div>
+  <textarea class="voice-transcript" id="voiceText" placeholder="مثلاً: از علی ۵۰۰ دلار دریافت کردم و به رضا ۴۵۰ یورو پرداخت کردم..."></textarea>
+  <div class="voice-examples"><button class="voice-example" type="button" data-example="از علی ۵۰۰ دلار دریافت کردم و به رضا ۴۵۰ یورو پرداخت کردم">نمونه: معامله تسویه‌شده</button><button class="voice-example" type="button" data-example="از شرکت پارس ۱۲۰۰ دلار باید بگیرم و به محمد ۱۱۰۰ یورو باید پرداخت کنم">نمونه: معامله در انتظار</button></div>
+  <div class="voice-actions"><button class="btn btn-primary" type="button" id="analyzeVoice">✦ تحلیل و آماده‌سازی سند</button><button class="btn btn-soft" type="button" id="clearVoice">پاک کردن متن</button></div>
+  <div class="voice-preview" id="voicePreview"><div class="preview-head"><span>پیش‌نمایش اطلاعات استخراج‌شده</span><span style="color:#0b9b76">آماده بررسی</span></div><div class="preview-grid" id="voicePreviewGrid"></div><div class="preview-warning" id="voiceWarning">قبل از ثبت، نام اشخاص، مبلغ‌ها و ارزها را بررسی کن.</div><button class="btn btn-primary voice-commit" type="button" id="confirmVoice">✓ تأیید و ثبت معامله</button></div>
+  <div class="voice-hint"><b>نکته:</b> در نسخه وب، تشخیص گفتار به موتور مرورگر وابسته است. در اپ اندروید، اتصال به Android SpeechRecognizer در فاز Native Voice انجام می‌شود. در حال حاضر می‌توانی متن فرمان را تایپ کنی. برای اتصال مدل هوش مصنوعی واقعی، API امن بک‌اند لازم است؛ کلید API را هرگز داخل HTML یا APK قرار نده.</div>
+ </div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='sarafi-premium-v3', LEGACY=['sarafi-pro-v2','sarafi-mvp-v1'];
+const currencyNames={IQD:'دینار عراق',USD:'دلار آمریکا',IRT:'تومان',EUR:'یورو',AED:'درهم امارات',TRY:'لیر ترکیه'};
+let data=[],page=1;const pageSize=7;
+try{
+ let raw=localStorage.getItem(KEY);
+ if(!raw){for(const k of LEGACY){raw=localStorage.getItem(k);if(raw)break;}}
+ const parsed=JSON.parse(raw||'[]');if(Array.isArray(parsed))data=parsed.filter(x=>x&&Number.isFinite(Number(x.id))&&x.from&&x.to);
+}catch(e){data=[];}
+const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:8});
+function parseNum(v){return Number(String(v).trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,\s]/g,'').replace(/٫/g,'.'));}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(next){try{localStorage.setItem(KEY,JSON.stringify(next));data=next;return true;}catch(e){notify('ذخیره‌سازی انجام نشد؛ فضای مرورگر را بررسی کن.');return false;}}
+function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').classList.remove('show'),2600);}
+function nextId(){return Math.max(0,...data.map(x=>Number(x.id)||0))+1;}
+function shortDate(d){return new Date(d).toLocaleDateString('fa-IR',{day:'2-digit',month:'short',year:'numeric'});}
+function rate(){
+ const a=parseNum($('a').value),b=parseNum($('b').value),ca=$('ca').value,cb=$('cb').value;
+ $('unitA').textContent=ca;$('unitB').textContent=cb;
+ if(a>0&&b>0&&Number.isFinite(b/a)&&ca!==cb){$('rate').textContent=`۱ ${ca} = ${fmt(b/a)} ${cb}`;$('rateCaption').textContent=`${fmt(b/a)} ${cb} به ازای هر ۱ ${ca}`;}
+ else{$('rate').textContent=ca===cb?'دو ارز باید متفاوت باشند':'پس از ورود مبالغ نمایش داده می‌شود';$('rateCaption').textContent='نرخ صرفاً از نسبت مبالغ همین سند محاسبه می‌شود';}
+}
+function pill(done,yes,no){return `<span class="status ${done?'done':'wait'}">${done?yes:no}</span>`;}
+function updatePeople(){
+ const names=[...new Set(data.flatMap(x=>[x.from,x.to]))].sort((a,b)=>a.localeCompare(b,'fa'));
+ $('people').replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o;}));
+ return names;
+}
+function renderStats(){
+ const people=updatePeople(),settled=data.filter(x=>x.sa&&x.sb).length,pending=data.length-settled;
+ $('totalCount').textContent=fmt(data.length);$('settledCount').textContent=fmt(settled);$('pendingCount').textContent=fmt(pending);$('peopleCount').textContent=fmt(people.length);
+ $('heroDocs').textContent=fmt(data.length);$('heroOpen').textContent=fmt(pending);$('count').textContent=fmt(data.length)+' سند ثبت‌شده';$('sideCount').textContent=fmt(data.length);
+ renderCurrencies();renderChart();
+}
+function renderCurrencies(){
+ const counts={};data.forEach(x=>{counts[x.ca]=(counts[x.ca]||0)+1;counts[x.cb]=(counts[x.cb]||0)+1;});
+ const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ $('currencyList').innerHTML=entries.length?entries.map(([code,n])=>`<div class="currency-row"><div class="currency-symbol">${code.slice(0,3)}</div><div class="currency-meta"><strong>${currencyNames[code]||code}</strong><small>${code}</small></div><div class="currency-count">${fmt(n)} بار</div></div>`).join(''):'<div class="chart-empty">با ثبت معامله، ترکیب ارزهای دفتر نمایش داده می‌شود.</div>';
+}
+function renderChart(){
+ const days=Number($('chartPeriod').value)||7,now=new Date(),items=[];
+ for(let i=days-1;i>=0;i--){const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const end=new Date(d);end.setDate(end.getDate()+1);const count=data.filter(x=>{const t=new Date(x.date);return t>=d&&t<end;}).length;items.push({label:d.toLocaleDateString('fa-IR',{day:'numeric',month:days>7?'numeric':undefined}),count});}
+ $('chartTotal').textContent=fmt(items.reduce((s,x)=>s+x.count,0));
+ if(!data.length){$('chartWrap').innerHTML='<div class="chart-empty">هنوز معامله‌ای ثبت نشده است.<br>پس از ثبت سند، نمودار فعالیت اینجا شکل می‌گیرد.</div>';return;}
+ const max=Math.max(1,...items.map(x=>x.count)),w=700,h=150,left=22,right=15,base=112,top=12,slot=(w-left-right)/days,bw=Math.min(25,slot*.48);
+ const bars=items.map((x,i)=>{const bh=x.count?Math.max(4,(x.count/max)*82):2,xx=left+i*slot+(slot-bw)/2,yy=base-bh;return `<rect x="${xx}" y="${yy}" width="${bw}" height="${bh}" rx="5" fill="${x.count?'url(#barGradient)':'#edf1f7'}"/><text x="${xx+bw/2}" y="137" text-anchor="middle" fill="#9ba7b8" font-size="9">${esc(x.label)}</text>${x.count?`<text x="${xx+bw/2}" y="${yy-6}" text-anchor="middle" fill="#64748b" font-size="9">${x.count}</text>`:''}`;}).join('');
+ $('chartWrap').innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="نمودار تعداد معاملات"><defs><linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e8cff"/><stop offset="1" stop-color="#56d5c6"/></linearGradient></defs><line x1="${left}" y1="${base}" x2="${w-right}" y2="${base}" stroke="#edf0f5"/><line x1="${left}" y1="70" x2="${w-right}" y2="70" stroke="#f1f3f7" stroke-dasharray="3 5"/>${bars}</svg>`;
+}
+function getFiltered(){
+ const q=$('search').value.trim().toLocaleLowerCase(),s=$('statusFilter').value,c=$('currencyFilter').value;
+ return [...data].filter(x=>{
+  const text=[x.id,x.from,x.to,x.note].join(' ').toLocaleLowerCase();
+  if(q&&!text.includes(q))return false;
+  if(c!=='all'&&x.ca!==c&&x.cb!==c)return false;
+  if(s==='pending'&&x.sa&&x.sb)return false;if(s==='settled'&&!(x.sa&&x.sb))return false;
+  if(s==='receive'&&x.sa)return false;if(s==='pay'&&x.sb)return false;
+  return true;
+ }).sort((a,b)=>Number(b.id)-Number(a.id));
+}
+function renderRows(){
+ const list=getFiltered(),pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages);
+ const shown=list.slice((page-1)*pageSize,page*pageSize);$('rows').replaceChildren();
+ if(!shown.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="7"><div class="empty-row"><div class="empty-icon">⌕</div>سندی با این مشخصات پیدا نشد.</div></td>';$('rows').append(tr);}
+ shown.forEach(x=>{
+  const tr=document.createElement('tr'),rateValue=Number(x.b)/Number(x.a);
+  tr.innerHTML=`<td><span class="doc-id">#${fmt(x.id)}</span><div class="cell-sub">${shortDate(x.date)}</div></td>
+   <td><div class="person-name">${esc(x.from)}</div><div class="cell-sub">${fmt(x.a)} ${x.ca}</div></td>
+   <td><div class="person-name">${esc(x.to)}</div><div class="cell-sub">${fmt(x.b)} ${x.cb}</div></td>
+   <td>${pill(x.sa,'وصول شده','در انتظار')}</td><td>${pill(x.sb,'پرداخت شده','در انتظار')}</td>
+   <td><span style="font-weight:800;color:#5269b4">۱ ${x.ca} = ${fmt(rateValue)} ${x.cb}</span></td>
+   <td><div class="status-row-actions"><button class="btn btn-soft btn-small" data-action="view" data-id="${x.id}">مشاهده</button>${!x.sa?`<button class="btn btn-small" style="background:#eaf8f3;color:#0a9975" data-action="receive" data-id="${x.id}">وصول</button>`:''}${!x.sb?`<button class="btn btn-small" style="background:#fff6e9;color:#bf812c" data-action="pay" data-id="${x.id}">پرداخت</button>`:''}<button class="btn btn-danger btn-small" data-action="delete" data-id="${x.id}">حذف</button></div></td>`;
+  $('rows').append(tr);
+ });
+ $('pageInfo').textContent=`نمایش ${fmt(shown.length)} از ${fmt(list.length)} سند`; $('prev').disabled=page<=1;$('next').disabled=page>=pages;
+}
+function render(){renderStats();renderRows();}
+function clearForm(){$('form').reset();$('msg').textContent='';rate();}
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();const a=parseNum($('a').value),b=parseNum($('b').value),from=$('from').value.trim(),to=$('to').value.trim(),ca=$('ca').value,cb=$('cb').value;
+ if(!from||!to||!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0){$('msg').textContent='نام اشخاص و مبالغ معتبر و بزرگ‌تر از صفر وارد کن.';return;}
+ if(ca===cb){$('msg').textContent='ارز دریافتی و پرداختی باید متفاوت باشند.';return;}
+ const x={id:nextId(),date:new Date().toISOString(),from,to,a,b,ca,cb,sa:$('sa').value==='1',sb:$('sb').value==='1',note:$('note').value.trim()};
+ if(save([...data,x])){clearForm();render();notify(`سند شماره ${fmt(x.id)} ثبت شد.`);}
+});
+$('clear').onclick=clearForm;['a','b','ca','cb'].forEach(id=>$(id).addEventListener('input',rate));
+['search','statusFilter','currencyFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;renderRows();}));
+$('chartPeriod').onchange=renderChart;$('prev').onclick=()=>{page--;renderRows();};$('next').onclick=()=>{page++;renderRows();};
+$('rows').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;const id=Number(btn.dataset.id),action=btn.dataset.action,x=data.find(y=>Number(y.id)===id);if(!x)return;
+ if(action==='view'){const fields=[['شماره سند','#'+fmt(x.id)],['تاریخ ثبت',shortDate(x.date)],['پرداخت‌کننده',x.from],['مبلغ دریافتی',fmt(x.a)+' '+x.ca],['دریافت‌کننده',x.to],['مبلغ پرداختی',fmt(x.b)+' '+x.cb],['وضعیت وصول',x.sa?'وصول شده':'در انتظار وصول'],['وضعیت پرداخت',x.sb?'پرداخت شده':'در انتظار پرداخت'],['نرخ تبدیل','۱ '+x.ca+' = '+fmt(x.b/x.a)+' '+x.cb],['شرح معامله',x.note||'بدون توضیحات']];$('modalContent').innerHTML=fields.map((f,i)=>`<div class="detail-box ${i===8||i===9?'full':''}"><small>${f[0]}</small><strong>${esc(f[1])}</strong></div>`).join('');$('modal').classList.add('open');return;}
+ if(action==='delete'){if(confirm(`سند شماره ${fmt(id)} حذف شود؟ این عملیات قابل بازگشت نیست.`)&&save(data.filter(y=>Number(y.id)!==id))){render();notify('سند حذف شد.');}return;}
+ const field=action==='receive'?'sa':'sb',what=action==='receive'?'وصول وجه':'پرداخت وجه';
+ if(confirm(`${what} برای سند ${fmt(id)} ثبت شود؟`)){if(save(data.map(y=>Number(y.id)===id?{...y,[field]:true}:y))){render();notify(what+' ثبت شد.');}}
+});
+$('closeModal').onclick=()=>$('modal').classList.remove('open');$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open');});
+function exportCsv(){
+ const list=getFiltered();if(!list.length){notify('سندی برای خروجی گرفتن وجود ندارد.');return;}
+ const heads=['شماره سند','تاریخ','دریافت از','مبلغ دریافتی','ارز دریافتی','پرداخت به','مبلغ پرداختی','ارز پرداختی','وضعیت وصول','وضعیت پرداخت','توضیحات'];
+ const rows=list.map(x=>[x.id,shortDate(x.date),x.from,x.a,x.ca,x.to,x.b,x.cb,x.sa?'وصول شده':'در انتظار وصول',x.sb?'پرداخت شده':'در انتظار پرداخت',x.note||'']);
+ const csv='\uFEFF'+[heads,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vault-exchange-ledger.csv';a.click();URL.revokeObjectURL(url);notify('گزارش CSV آماده شد.');
+}
+$('export').onclick=exportCsv;$('sideExport').onclick=e=>{e.preventDefault();exportCsv();};
+async function shareReport(){
+ const list=getFiltered();
+ if(!list.length){notify('سندی برای اشتراک‌گذاری وجود ندارد.');return;}
+ const body=list.slice(0,30).map(x=>`سند ${x.id}: دریافت ${fmt(x.a)} ${x.ca} از ${x.from} | پرداخت ${fmt(x.b)} ${x.cb} به ${x.to} | وصول: ${x.sa?'شده':'در انتظار'} | پرداخت: ${x.sb?'شده':'در انتظار'}`).join('\n');
+ const text=`گزارش دفتر معاملات VAULT\nتعداد اسناد در فیلتر فعلی: ${fmt(list.length)}\n\n${body}${list.length>30?'\n... فقط ۳۰ سند اول در اشتراک‌گذاری درج شده است.':''}`;
+ try{
+  if(window.VaultNative?.shareText){await window.VaultNative.shareText({title:'گزارش دفتر معاملات VAULT',text});notify('پنجره اشتراک‌گذاری باز شد.');}
+  else if(navigator.share){await navigator.share({title:'گزارش دفتر معاملات VAULT',text});}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);notify('گزارش کپی شد؛ می‌توانی آن را در برنامه دلخواه جای‌گذاری کنی.');}
+  else{throw new Error('share-not-supported');}
+ }catch(err){if(err?.name!=='AbortError')notify('اشتراک‌گذاری در این محیط پشتیبانی نمی‌شود.');}
+}
+$('shareReport').addEventListener('click',shareReport);
+
+// VAULT Voice Assistant: browser speech-to-text + a conservative Persian command parser.
+// For a production AI parser, set an authenticated backend endpoint here; never put an API key in browser code.
+const AI_PARSE_ENDPOINT = '';
+let speechRecognition = null;
+let voiceParsed = null;
+let voiceListening = false;
+function openVoice(){ $('voiceModal').classList.add('open'); $('voiceModal').setAttribute('aria-hidden','false'); $('voiceText').focus(); }
+function closeVoice(){ stopVoice(); $('voiceModal').classList.remove('open'); $('voiceModal').setAttribute('aria-hidden','true'); }
+function voiceStatus(message,live=false){ $('voiceStatus').textContent=message; $('voiceStatus').classList.toggle('live',live); }
+function stopVoice(){ if(speechRecognition && voiceListening){try{speechRecognition.stop();}catch(e){}} voiceListening=false; $('voiceMic').classList.remove('listening'); $('voiceMic').textContent='🎙'; }
+function startVoice(){
+ const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(window.VaultNative?.isNative && !SpeechAPI){voiceStatus('ورودی گفتار بومی اندروید در فاز بعدی متصل می‌شود؛ فعلاً متن فرمان را تایپ کن.');return;}
+ if(!SpeechAPI){voiceStatus('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ متن فرمان را تایپ کن.');notify('برای ورودی صوتی از Chrome یا Edge استفاده کن.');return;}
+ if(!window.isSecureContext && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){
+  voiceStatus('برای دسترسی میکروفون، صفحه را روی HTTPS یا localhost اجرا کن.');return;
+ }
+ try{
+  speechRecognition=new SpeechAPI();speechRecognition.lang='fa-IR';speechRecognition.continuous=false;speechRecognition.interimResults=true;speechRecognition.maxAlternatives=1;
+  let finalText='';
+  speechRecognition.onstart=()=>{voiceListening=true;$('voiceMic').classList.add('listening');$('voiceMic').textContent='■';voiceStatus('دارم گوش می‌دم... صحبت کن و بعد مکث کن.',true);};
+  speechRecognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}$('voiceText').value=(finalText+interim).trim();};
+  speechRecognition.onerror=e=>{voiceStatus(e.error==='not-allowed'?'دسترسی میکروفون رد شد. از تنظیمات مرورگر اجازه بده.':'خطا در دریافت صدا: '+e.error);stopVoice();};
+  speechRecognition.onend=()=>{voiceListening=false;$('voiceMic').classList.remove('listening');$('voiceMic').textContent='🎙';if($('voiceText').value.trim()){voiceStatus('صدا دریافت شد؛ در حال آماده‌سازی پیش‌نمایش...');analyzeVoice();}else voiceStatus('صدایی دریافت نشد؛ دوباره امتحان کن یا متن را تایپ کن.');};
+  speechRecognition.start();
+ }catch(err){voiceStatus('شروع میکروفون ممکن نشد. یک بار دیگر تلاش کن.');stopVoice();}
+}
+function normalizeVoiceText(text){return String(text||'').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[،؛]/g,' ').replace(/[؟?!،؛:.]/g,' ').replace(/\s+/g,' ').trim();}
+const spokenNumbers={
+ 'صفر':0,'یک':1,'یه':1,'یکم':1,'دو':2,'دوتا':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'شانزده':16,'هفده':17,'هجده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'صد':100,'دویست':200,'سیصد':300,'چهارصد':400,'پانصد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900,'هزار':1000,'میلیون':1000000
+};
+function wordsToNumber(tokens){let total=0,current=0;for(const token of tokens){if(token==='و'||token==='عدد'||token==='مبلغ')continue;const n=spokenNumbers[token];if(n===undefined)return NaN;if(n===1000||n===1000000){total+=(current||1)*n;current=0;}else current+=n;}return total+current;}
+const currencyPatterns=[
+ {code:'IQD',re:/دینار(?:\s+عراق)?|دینار(?:ی)?|iqd/g},
+ {code:'USD',re:/دلار(?:\s+آمریکا)?|دالر|usd/g},
+ {code:'IRT',re:/تومان|تومن|irt/g},
+ {code:'EUR',re:/یورو|ورو|eur/g},
+ {code:'AED',re:/درهم(?:\s+امارات)?|aed/g},
+ {code:'TRY',re:/لیر(?:\s+ترکیه)?|لیره|try/g}
+];
+const numberWordPattern='(?:صفر|یکم|یک|یه|دوتا|دو|سه|چهار|پنج|شش|شیش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|سیصد|چهارصد|پانصد|ششصد|هفتصد|هشتصد|نهصد|هزار|میلیون)';
+function takeAmount(prefix){
+ const tokens=prefix.trim().split(/\s+/);let picked=[];
+ while(tokens.length){const t=tokens[tokens.length-1];if(/^[0-9][0-9,\.]*$/.test(t)||spokenNumbers[t]!==undefined||t==='و'){picked.unshift(tokens.pop());}else break;}
+ if(!picked.length)return null;
+ let v;if(picked.some(t=>/^\d/.test(t)))v=parseNum(picked.join('').replace(/,/g,''));else v=wordsToNumber(picked);
+ return Number.isFinite(v)&&v>0?{value:v,raw:picked.join(' '),rest:tokens.join(' ')}:null;
+}
+function localParseVoice(raw){
+ const text=normalizeVoiceText(raw),occurrences=[];
+ for(const c of currencyPatterns){for(const m of text.matchAll(c.re)){occurrences.push({code:c.code,index:m.index,length:m[0].length});}}
+ occurrences.sort((a,b)=>a.index-b.index);
+ if(occurrences.length<2)throw new Error('دو مبلغ همراه با دو ارز لازم است؛ مثلاً ۵۰۰ دلار و ۴۵۰ یورو.');
+ const parsed=occurrences.slice(0,2).map(o=>{
+  const prefix=text.slice(0,o.index),a=takeAmount(prefix);if(!a)throw new Error('مبلغ قبل از '+o.code+' تشخیص داده نشد. مبلغ را واضح‌تر بیان کن.');
+  let tail=a.rest;const fromPos=tail.lastIndexOf(' از '),toPos=tail.lastIndexOf(' به '),forPos=tail.lastIndexOf(' برای ');const cut=Math.max(fromPos,toPos,forPos);
+  let person=cut>=0?tail.slice(cut+ (tail.startsWith(' از ',cut)?4:tail.startsWith(' به ',cut)?4:7)):tail;
+  person=person.replace(/^(از|به|برای)\s*/,'').replace(/\b(مبلغ|حدود|تقریبا|تقریباً|شخص|آقای|خانم)\b/g,' ').replace(/\s+/g,' ').trim();
+  person=person.replace(/^(آقای|خانم)\s*/, '').trim();
+  if(!person)throw new Error('نام شخص برای '+o.code+' مشخص نشد. بگو «از نام شخص» یا «به نام شخص».');
+  const tailAfter=text.slice(o.index+o.length,occurrences[occurrences.indexOf(o)+1]?.index??text.length);
+  return {code:o.code,amount:a.value,person,tail:tailAfter};
+ });
+ if(parsed[0].code===parsed[1].code)throw new Error('برای ثبت تبدیل ارز، دو نوع ارز متفاوت لازم است.');
+ const received=/دریافت\s*کردم|دریافت\s*شد|گرفتم|گرفتیم|وصول\s*شد|نقدا\s*گرفتم/.test(parsed[0].tail);
+ const paid=/پرداخت\s*کردم|پرداخت\s*شد|واریز\s*کردم|واریز\s*شد|دادم|پرداختم/.test(parsed[1].tail);
+ return {from:parsed[0].person,to:parsed[1].person,a:parsed[0].amount,b:parsed[1].amount,ca:parsed[0].code,cb:parsed[1].code,sa:received,sb:paid,note:'',source:'local'};
+}
+async function parseVoice(raw){
+ if(AI_PARSE_ENDPOINT){
+  const response=await fetch(AI_PARSE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({text:raw,locale:'fa-IR',task:'parse_exchange_transaction'})});
+  if(!response.ok)throw new Error('سرویس هوش مصنوعی پاسخ مناسبی نداد.');
+  const result=await response.json();const x=result.transaction||result;
+  if(!x.from||!x.to||!x.a||!x.b||!x.ca||!x.cb)throw new Error('پاسخ هوش مصنوعی کامل نبود؛ متن را اصلاح کن.');
+  return {...x,a:Number(x.a),b:Number(x.b),sa:!!x.sa,sb:!!x.sb,source:'ai'};
+ }
+ return localParseVoice(raw);
+}
+function drawVoicePreview(x){
+ voiceParsed=x;$('voicePreviewGrid').innerHTML=[['دریافت از',x.from],['پرداخت به',x.to],['مبلغ دریافتی',fmt(x.a)+' '+x.ca],['مبلغ پرداختی',fmt(x.b)+' '+x.cb],['وضعیت وصول',x.sa?'وصول‌شده':'در انتظار وصول'],['وضعیت پرداخت',x.sb?'پرداخت‌شده':'در انتظار پرداخت']].map(([a,b])=>`<div class="preview-cell"><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`).join('');
+ $('voiceWarning').textContent=(x.source==='ai'?'استخراج با مدل هوش مصنوعی انجام شد. ':'استخراج آزمایشی مرورگر انجام شد. ')+'اطلاعات مالی را بررسی کن؛ با زدن دکمه تأیید، سند در دفتر ثبت می‌شود.';
+ $('voicePreview').classList.add('show');voiceStatus('اطلاعات استخراج شد؛ پیش‌نمایش را بررسی کن.');
+}
+async function analyzeVoice(){
+ const raw=$('voiceText').value.trim();if(!raw){voiceStatus('ابتدا صحبت کن یا متن فرمان را وارد کن.');return;}
+ $('analyzeVoice').disabled=true;$('analyzeVoice').textContent='در حال تحلیل...';$('voicePreview').classList.remove('show');
+ try{const x=await parseVoice(raw);drawVoicePreview(x);}catch(err){voiceParsed=null;voiceStatus(err.message||'استخراج اطلاعات ناموفق بود.');}
+ finally{$('analyzeVoice').disabled=false;$('analyzeVoice').textContent='✦ تحلیل و آماده‌سازی سند';}
+}
+function commitVoice(){
+ if(!voiceParsed)return;const x=voiceParsed;
+ $('from').value=x.from;$('to').value=x.to;$('a').value=String(x.a);$('b').value=String(x.b);$('ca').value=x.ca;$('cb').value=x.cb;$('sa').value=x.sa?'1':'0';$('sb').value=x.sb?'1':'0';$('note').value=x.note||'';rate();
+ $('form').requestSubmit();
+ if(!$('msg').textContent){closeVoice();document.getElementById('new-deal').scrollIntoView({behavior:'smooth'});}
+}
+$('openVoice').addEventListener('click',openVoice);$('closeVoice').addEventListener('click',closeVoice);$('voiceModal').addEventListener('click',e=>{if(e.target===$('voiceModal'))closeVoice();});
+$('voiceMic').addEventListener('click',()=>voiceListening?stopVoice():startVoice());$('analyzeVoice').addEventListener('click',analyzeVoice);$('confirmVoice').addEventListener('click',commitVoice);
+$('clearVoice').addEventListener('click',()=>{$('voiceText').value='';$('voicePreview').classList.remove('show');voiceParsed=null;voiceStatus('متن پاک شد. برای شروع دوباره میکروفون را لمس کن.');});
+document.querySelectorAll('.voice-example').forEach(btn=>btn.addEventListener('click',()=>{$('voiceText').value=btn.dataset.example;$('voicePreview').classList.remove('show');analyzeVoice();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('voiceModal').classList.contains('open'))closeVoice();});
+
+const now=new Date();$('topDate').textContent=now.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'});$('dateText').textContent=now.toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'});
+render();rate();
+</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
