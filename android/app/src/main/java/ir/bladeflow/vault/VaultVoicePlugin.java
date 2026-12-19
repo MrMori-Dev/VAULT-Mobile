@@ -1,6 +1,7 @@
 
 package ir.bladeflow.vault;
-
+import android.content.pm.PackageManager;
+import androidx.core.content.ContextCompat;
 import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
@@ -40,8 +41,18 @@ public class VaultVoicePlugin extends Plugin {
             return;
         }
 
-        if (getPermissionState("microphone") != com.getcapacitor.PermissionState.GRANTED) {
-            requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
+        boolean hasPermission =
+            ContextCompat.checkSelfPermission(
+                getContext(),
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED;
+
+        if (!hasPermission) {
+            requestPermissionForAlias(
+                "microphone",
+                call,
+                "microphonePermissionCallback"
+            );
             return;
         }
 
@@ -50,10 +61,17 @@ public class VaultVoicePlugin extends Plugin {
 
     @PermissionCallback
     private void microphonePermissionCallback(PluginCall call) {
-        if (getPermissionState("microphone") == com.getcapacitor.PermissionState.GRANTED) {
+
+        boolean hasPermission =
+            ContextCompat.checkSelfPermission(
+                getContext(),
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED;
+
+        if (hasPermission) {
             startRecognition(call);
         } else {
-            call.reject("دسترسی به میکروفون داده نشد.");
+            call.reject("مجوز میکروفون توسط اندروید تأیید نشد.");
         }
     }
 
